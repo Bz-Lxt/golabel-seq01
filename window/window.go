@@ -6,7 +6,7 @@ package window
 // or larger than len(values), all elements are returned.
 func Last[T any](values []T, n int) []T {
 	if n < 0 || n > len(values) {
-		return values
+		n = len(values)
 	}
 	out := make([]T, n)
 	copy(out, values[len(values)-n:])
