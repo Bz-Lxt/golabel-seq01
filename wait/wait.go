@@ -9,11 +9,14 @@ import (
 // For blocks until d has elapsed or ctx is cancelled, returning ctx.Err()
 // immediately when the caller cancels.
 func For(ctx context.Context, d time.Duration) error {
-	if err := ctx.Err(); err != nil {
-		return err
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-timer.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
 	}
-	<-time.After(d)
-	return nil
 }
 
 // Until blocks until the wall clock reaches deadline or ctx is cancelled,
