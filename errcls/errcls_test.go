@@ -55,6 +55,28 @@ func TestAnnotatePreservesUnrelatedCause(t *testing.T) {
 	}
 }
 
+func TestAnnotateIndependentAcrossCallers(t *testing.T) {
+	// Two callers annotate the same base error. Each must observe its own note
+	// without the other's annotation leaking in, and the base must be untouched.
+	base := MarkExpired(errors.New("queue lag"))
+
+	aErr := Annotate(base, "caller A note")
+	bErr := Annotate(base, "caller B note")
+
+	if got := Comment(aErr); got != "caller A note" {
+		t.Fatalf("caller A note corrupted: got %q", got)
+	}
+	if got := Comment(bErr); got != "caller B note" {
+		t.Fatalf("caller B note corrupted: got %q", got)
+	}
+	if got := Comment(base); got != "" {
+		t.Fatalf("base mutated by Annotate: got %q", got)
+	}
+	if !Expired(aErr) || !Expired(bErr) {
+		t.Fatal("classification lost after independent annotation")
+	}
+}
+
 func TestConstructors(t *testing.T) {
 	if !Expired(NewExpired("past cutoff")) {
 		t.Fatal("NewExpired is not recognized")

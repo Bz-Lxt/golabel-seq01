@@ -70,9 +70,13 @@ func Annotate(err error, note string) error {
 	if err == nil {
 		return nil
 	}
+	// Copy rather than mutate: the caller may hand the same error to several
+	// annotating call sites, each of which must keep its own note independent.
+	// Mutating in place would let a later annotation overwrite an earlier one.
 	if coded, ok := err.(*codedError); ok {
-		coded.note = note
-		return coded
+		clone := *coded
+		clone.note = note
+		return &clone
 	}
 	return &codedError{kind: kindUnknown, message: err.Error(), cause: err, note: note}
 }
