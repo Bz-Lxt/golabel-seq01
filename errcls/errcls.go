@@ -71,8 +71,9 @@ func Annotate(err error, note string) error {
 		return nil
 	}
 	if coded, ok := err.(*codedError); ok {
-		coded.note = note
-		return coded
+		cp := *coded
+		cp.note = note
+		return &cp
 	}
 	return &codedError{kind: kindUnknown, message: err.Error(), cause: err, note: note}
 }
