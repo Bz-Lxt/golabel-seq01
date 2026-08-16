@@ -81,7 +81,7 @@ func (s *Store) All() []Account {
 		accounts = append(accounts, account)
 	}
 	sort.Slice(accounts, func(i, j int) bool {
-		return accounts[i].Name < accounts[j].Name
+		return accounts[i].ID < accounts[j].ID
 	})
 	return accounts
 }
